@@ -1,4 +1,4 @@
-const CACHE = 'bac-1796513904';
+const CACHE = 'bac-1796513925';
 const BASE = ["./", "./index.html", "./app.js", "./app.css", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 async function precache() {
@@ -39,6 +39,21 @@ self.addEventListener('fetch', (event) => {
                     return response;
                 })
                 .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html')))
+        );
+        return;
+    }
+    const url = new URL(request.url);
+    const fresh = url.origin === location.origin && (/\.(js|css|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/'));
+    if (fresh) {
+        // app.js and app.css always come from the network first, so a new deploy lands on the next open
+        event.respondWith(
+            fetch(request)
+                .then((response) => {
+                    const copy = response.clone();
+                    caches.open(CACHE).then((cache) => cache.put(request, copy));
+                    return response;
+                })
+                .catch(() => caches.match(request))
         );
         return;
     }

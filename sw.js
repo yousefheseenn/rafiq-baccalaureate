@@ -1,4 +1,4 @@
-const CACHE = 'bac-v4';
+const CACHE = 'bac-1796504511';
 const ASSETS = ["./", "./index.html", "./app.js", "./app.css", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener('install', (event) => {

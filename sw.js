@@ -1,8 +1,22 @@
-const CACHE = 'bac-1796505147';
-const ASSETS = ["./", "./index.html", "./app.js", "./app.css", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const CACHE = 'bac-1796505528';
+const BASE = ["./", "./index.html", "./app.js", "./app.css", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+
+async function precache() {
+    const cache = await caches.open(CACHE);
+    await Promise.all(BASE.map((url) => cache.add(url).catch(() => {})));
+    try {
+        const html = await fetch("./index.html", { cache: "reload" }).then((response) => response.text());
+        const found = [...html.matchAll(/(?:src|href)="([^"]+)"/g)]
+            .map((match) => match[1])
+            .filter((url) => !url.startsWith("http") && !url.startsWith("#") && !url.startsWith("data:"));
+        await Promise.all([...new Set(found)].map((url) => cache.add(url).catch(() => {})));
+    } catch (error) {
+        /* offline install: keep whatever we already have */
+    }
+}
 
 self.addEventListener('install', (event) => {
-    event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+    event.waitUntil(precache().then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {

@@ -1,4 +1,4 @@
-const CACHE = 'bac-1796504511';
+const CACHE = 'bac-1796504525';
 const ASSETS = ["./", "./index.html", "./app.js", "./app.css", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener('install', (event) => {
@@ -14,25 +14,28 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
     const request = event.request;
     if (request.method !== 'GET') return;
-    event.respondWith(
-        caches.match(request).then((cached) => {
-            if (cached) {
-                fetch(request)
-                    .then((response) => {
-                        if (response && response.ok) caches.open(CACHE).then((cache) => cache.put(request, response));
-                    })
-                    .catch(() => {});
-                return cached;
-            }
-            return fetch(request)
+    const isPage = request.mode === 'navigate' || (request.headers.get('accept') || '').includes('text/html');
+    if (isPage) {
+        // network first so a new deploy shows up immediately; fall back to cache when offline
+        event.respondWith(
+            fetch(request)
                 .then((response) => {
-                    if (response && response.ok && new URL(request.url).origin === self.location.origin) {
-                        const copy = response.clone();
-                        caches.open(CACHE).then((cache) => cache.put(request, copy));
-                    }
+                    const copy = response.clone();
+                    caches.open(CACHE).then((cache) => cache.put(request, copy));
                     return response;
                 })
-                .catch(() => caches.match('./index.html'));
+                .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html')))
+        );
+        return;
+    }
+    event.respondWith(
+        caches.match(request).then((cached) => {
+            if (cached) return cached;
+            return fetch(request).then((response) => {
+                const copy = response.clone();
+                caches.open(CACHE).then((cache) => cache.put(request, copy));
+                return response;
+            });
         })
     );
 });

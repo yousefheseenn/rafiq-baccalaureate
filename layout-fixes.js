@@ -10,6 +10,11 @@
     '.bac-tabbar>*>span,.bac-tabbar>*{white-space:nowrap!important;text-overflow:ellipsis!important}',
     '.bac-tabbar a,.bac-tabbar button{width:100%!important;font-size:10.5px!important;padding-inline:0!important}',
     '.bac-tabbar>* .tab-icon,.bac-tabbar>* svg{flex:0 0 auto!important}',
+    '}',
+    '@media (max-width:340px){',
+    '.bac-tabbar{padding-top:6px!important;padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}',
+    '.bac-tabbar a,.bac-tabbar button{font-size:10px!important;line-height:1.15!important;padding-top:4px!important;padding-bottom:4px!important}',
+    '.bac-tabbar>*>span{letter-spacing:0!important}',
     '}'
   ].join('');
   document.head.appendChild(st);

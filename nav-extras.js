@@ -106,7 +106,7 @@
     }
 
     function run() {
-        try { injectNav(); injectMore(); injectStaticSpots(); injectPill(); } catch (e) {}
+        try { injectNav(); injectMore(); injectStaticSpots(); var _p = document.querySelector('[data-rafiq-sadaqah-pill]'); if (_p) _p.remove(); } catch (e) {}
     }
 
     var scheduled = false;

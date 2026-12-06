@@ -1,4 +1,4 @@
-const CACHE = 'bac-1796568000';
+const CACHE = 'bac-1796574000';
 const BASE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 async function precache() {
@@ -43,6 +43,9 @@ self.addEventListener('fetch', (event) => {
         return;
     }
     const url = new URL(request.url);
+    // cross-origin (Supabase API, fonts...) never goes through our cache:
+    // a cached API reply is exactly what kept the maintenance screen alive.
+    if (url.origin !== location.origin) return;
     const hashed = url.origin === location.origin && (/\/app\.[0-9a-f]{8}\.(js|css)$/.test(url.pathname) || url.pathname.includes('/chunks/') || url.pathname.includes('/assets/'));
     if (hashed) {
         // الملفات اللي اسمها فيه hash مبيتغيرش — كاش أولًا، فالزيارة التانية مش بتحمّل حاجة
@@ -70,7 +73,11 @@ self.addEventListener('fetch', (event) => {
         return;
     }
     event.respondWith(
-        caches.match(request).then((cached) => {
+        fetch(request).then((response) => {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(request, copy));
+            return response;
+        }).catch(() => caches.match(request)).then((cached) => {
             if (cached) return cached;
             return fetch(request).then((response) => {
                 const copy = response.clone();

@@ -1,4 +1,4 @@
-const CACHE = 'bac-1796524058';
+const CACHE = 'bac-1796524065';
 const BASE = ["./", "./index.html", "./app.js", "./app.css", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 async function precache() {

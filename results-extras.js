@@ -66,9 +66,9 @@
 
     function load() {
         var s = session();
-        if (!s) return;
+        if (!s || !(s.user_id || (s.user && s.user.id))) return;
         var main = document.querySelector('main') || document.body;
-        var key = s.user && s.user.id ? s.user.id : 'u';
+        var key = s.user_id || (s.user && s.user.id) || '';
         fetch(S + '/rest/v1/exam_attempts?select=id,lesson,subject,mcq_score,mcq_total,essay_score,essay_total,status,created_at&user_id=eq.' + key + '&order=id.desc&limit=30', {
             headers: { apikey: KEY, Authorization: 'Bearer ' + s.access_token }
         }).then(function (r) { if (!r.ok) throw new Error('x'); return r.json(); })
@@ -88,7 +88,7 @@
         if (!onResults()) { var o = document.getElementById(BOX); if (o) o.remove(); lastKey = ''; return; }
         if (busy) return;
         var s = session();
-        var k = s && s.user ? s.user.id : '';
+        var k = s ? (s.user_id || (s.user && s.user.id) || '') : '';
         if (document.getElementById(BOX) && k === lastKey) return;
         busy = true; lastKey = k;
         load();

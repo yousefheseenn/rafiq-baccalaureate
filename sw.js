@@ -1,4 +1,4 @@
-const CACHE = 'bac-1796517282';
+const CACHE = 'bac-1796517312';
 const BASE = ["./", "./index.html", "./app.js", "./app.css", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 async function precache() {
@@ -65,6 +65,38 @@ self.addEventListener('fetch', (event) => {
                 caches.open(CACHE).then((cache) => cache.put(request, copy));
                 return response;
             });
+        })
+    );
+});
+
+self.addEventListener('push', (event) => {
+    let data = { title: 'رفيق البكالوريا', body: 'عندك إشعار جديد.' };
+    try {
+        if (event.data) data = Object.assign(data, event.data.json());
+    } catch (error) {
+        if (event.data) data.body = event.data.text();
+    }
+    event.waitUntil(
+        self.registration.showNotification(data.title || 'رفيق البكالوريا', {
+            body: data.body || '',
+            icon: './icon-192.png',
+            badge: './icon-192.png',
+            dir: 'rtl',
+            lang: 'ar',
+            tag: 'rafiq-notification',
+            data: { url: './' },
+        })
+    );
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+            for (const client of list) {
+                if ('focus' in client) return client.focus();
+            }
+            return self.clients.openWindow('./');
         })
     );
 });

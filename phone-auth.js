@@ -135,6 +135,27 @@
     } catch (e) {}
   }
 
+  var pendingBusy = false;
+  async function flushPendingPhone() {
+    if (pendingBusy) return;
+    var pending = '';
+    try { pending = sessionStorage.getItem('rafiq.pendingPhone') || ''; } catch (e) {}
+    if (!pending) return;
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem('bac.session') || 'null'); } catch (e) {}
+    if (!s || !s.access_token || !s.user_id) return;
+    pendingBusy = true;
+    try {
+      await fetch(SUPA + '/rest/v1/profiles?user_id=eq.' + s.user_id, {
+        method: 'PATCH',
+        headers: { apikey: KEY, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ phone: pending })
+      });
+      sessionStorage.removeItem('rafiq.pendingPhone');
+    } catch (e) {}
+    pendingBusy = false;
+  }
+
   var busy = false;
   async function onSubmit(e) {
     var em = emailInput();
@@ -150,14 +171,8 @@
       var given = ph ? ph.value.trim() : '';
       if (given) {
         if (!validPhone(given)) { e.preventDefault(); e.stopPropagation(); showMessage(MSG_PHONE_REQ); return; }
-        var tries = 0;
-        var t = setInterval(function () {
-          tries += 1;
-          var s = null;
-          try { s = JSON.parse(localStorage.getItem('bac.session') || 'null'); } catch (err) {}
-          if (s && s.access_token) { clearInterval(t); savePhone(s, given); }
-          if (tries > 24) clearInterval(t);
-        }, 500);
+        try { sessionStorage.setItem('rafiq.pendingPhone', norm(given)); } catch (err) {}
+        flushPendingPhone();
       }
       return;
     }
@@ -189,6 +204,7 @@
 
   function hook() {
     relabel();
+    flushPendingPhone();
     var pw = passInput();
     var f = formOf(pw);
     if (f && f.getAttribute('data-rafiq-phone') !== '1') {

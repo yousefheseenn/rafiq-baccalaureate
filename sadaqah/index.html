@@ -92,13 +92,6 @@
 #rafiqGate p{font-size:14px;color:#5a6580;line-height:1.8;margin:0 0 14px}
 #rafiqGate a{display:inline-block;padding:11px 22px;border-radius:12px;background:#12305e;color:#fff;text-decoration:none;font-size:14px}
 </style>
-<script>
-try{
-  var ok=false;
-  for(var i=0;i<localStorage.length;i++){ if(/^sb-.*-auth-token$/.test(localStorage.key(i)||'')){ ok=true; break; } }
-  if(!ok){ document.documentElement.className += ' rafiq-locked'; }
-}catch(e){ document.documentElement.className += ' rafiq-locked'; }
-</script>
 </head>
 <body>
 <div id="rafiqGate"><div class="box">
@@ -113,51 +106,28 @@ try{
         <span class="brand">رفيق البكالوريا</span>
     </div>
 
-    <section class="card hero">
-        <h1>الصدقة الجارية</h1>
-        <p>الموقع ده صدقة جارية وعلم نافع، معمول عشان ينتفع بيه طلبة تانية بكالوريا، من غير أي فلوس ولا تبرعات.</p>
-        <div class="dedication">
-            <div class="label">صدقة جارية عن روح</div>
-            <div class="name">المرحوم حسن علي عبد الدايم</div>
-        </div>
-    </section>
+    <div id="sadaqahContent"></div>
 
-    <section class="card">
-        <h2>الحديث</h2>
-        <div class="hadith">
-            عن أبي هريرة رضي الله عنه أن رسول الله ﷺ قال:
-            «إِذَا مَاتَ الإِنْسَانُ انْقَطَعَ عَمَلُهُ إِلَّا مِنْ ثَلَاثٍ: صَدَقَةٍ جَارِيَةٍ، أَوْ عِلْمٍ يُنْتَفَعُ بِهِ، أَوْ وَلَدٍ صَالِحٍ يَدْعُو لَهُ».
-        </div>
-        <div class="src"><b>المصدر:</b> رواه مسلم (صحيح مسلم، كتاب الوصية، حديث رقم 1631). واللفظ كما ورد في رياض الصالحين (حديث 949) وجامع بيان العلم وفضله.</div>
-    </section>
-
-    <section class="card">
-        <h2>آيات عن الصدقة والعلم</h2>
-        <div class="ayah">مَّثَلُ ٱلَّذِينَ يُنفِقُونَ أَمْوَٰلَهُمْ فِى سَبِيلِ ٱللَّهِ كَمَثَلِ حَبَّةٍ أَنۢبَتَتْ سَبْعَ سَنَابِلَ فِى كُلِّ سُنۢبُلَةٍۢ مِّا۟ئَةُ حَبَّةٍۢ ۗ وَٱللَّهُ يُضَٰعِفُ لِمَن يَشَآءُ ۗ وَٱللَّهُ وَٰسِعٌ عَلِيمٌ</div>
-        <div class="src"><b>المصدر:</b> سورة البقرة، الآية 261.</div>
-        <div class="ayah" style="margin-top:18px">وَأَقِيمُوا۟ ٱلصَّلَوٰةَ وَءَاتُوا۟ ٱلزَّكَوٰةَ ۚ وَمَا تُقَدِّمُوا۟ لِأَنفُسِكُم مِّنْ خَيْرٍۢ تَجِدُوهُ عِندَ ٱللَّهِ ۗ إِنَّ ٱللَّهَ بِمَا تَعْمَلُونَ بَصِيرٌۭ</div>
-        <div class="src"><b>المصدر:</b> سورة البقرة، الآية 110.</div>
-    </section>
-
-    <section class="card">
-        <h2>دعاء</h2>
-        <div class="ayah">رَبَّنَا ٱغْفِرْ لِى وَلِوَٰلِدَىَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ ٱلْحِسَابُ</div>
-        <div class="src"><b>المصدر:</b> سورة إبراهيم، الآية 41.</div>
-    </section>
-
-    <section class="card">
-        <h2>إيه اللي في الموقع</h2>
-        <ul class="plain">
-            <li>خطة مذاكرة ومتابعة لكل درس في المنهج.</li>
-            <li>بنك أسئلة وقوانين ونواتج تعلم.</li>
-            <li>اختبارات وتصحيح، ومكتبة الوزارة.</li>
-        </ul>
-        <div class="note" style="margin-top:14px">الصفحة دي مش بتقبل تبرعات ولا فيها أي دفع، ولا بتبيع أي حاجة. اللي عايز يشارك في الأجر يدعي للمرحوم ويدعي إن العلم ينفع.</div>
-    </section>
 
     <footer>
         رفيق البكالوريا — <a href="../index.html">الصفحة الرئيسية</a>
     </footer>
 </div>
+<script>
+(function(){
+  var SUPA='https://rwnpsdfqanojmwwcanpp.supabase.co';
+  var KEY='sb_publishable_ikZFoUeoSM31C1qb4NS7ZA_la9DmZu6';
+  var AKEY='sb-rwnpsdfqanojmwwcanpp-auth-token';
+  function token(){ try{ var raw=localStorage.getItem(AKEY); if(!raw) return null; var o=JSON.parse(raw); return (o&&o.access_token)||null; }catch(e){ return null; } }
+  function lock(){ document.documentElement.className += ' rafiq-locked'; }
+  var t=token();
+  if(!t){ lock(); return; }
+  fetch(SUPA+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+t}})
+    .then(function(r){ if(r.status!==200) throw new Error('auth'); return fetch(SUPA+'/rest/v1/sadaqah_content?id=eq.1&select=html',{headers:{apikey:KEY,Authorization:'Bearer '+t}}); })
+    .then(function(r){ if(!r.ok) throw new Error('data'); return r.json(); })
+    .then(function(rows){ if(!rows || !rows.length || !rows[0].html) throw new Error('empty'); document.getElementById('sadaqahContent').innerHTML=rows[0].html; })
+    .catch(lock);
+})();
+</script>
 </body>
 </html>

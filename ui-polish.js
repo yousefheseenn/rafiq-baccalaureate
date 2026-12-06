@@ -25,10 +25,20 @@
         for (var i = 0; i < all.length; i++) {
             var e = all[i];
             var tx = (e.textContent || '').trim();
-            if (/^فاضل\s*\d+\s*يوم\s*على\s*الامتحان$/.test(tx)) {
+            if (/^فاضل\s*[\u0660-\u0669\d]+\s*يوم(\s*على\s*الامتحان)?$/.test(tx)) {
                 e.textContent = t;
                 e.setAttribute('data-rafiq-date', '1');
             }
+        }
+    }
+
+    function killHero() {
+        var t = dateText();
+        if (!t) return;
+        var hs = document.querySelectorAll('.bac-hero-count');
+        for (var i = 0; i < hs.length; i++) {
+            hs[i].textContent = t;
+            hs[i].setAttribute('data-rafiq-date', '1');
         }
     }
 
@@ -51,7 +61,7 @@
         }
     }
 
-    function run() { try { style(); unify(); killCounter(); highlight(); } catch (e) {} }
+    function run() { try { style(); unify(); killCounter(); killHero(); highlight(); } catch (e) {} }
     var p = false;
     function schedule() { if (p) return; p = true; setTimeout(function () { p = false; run(); }, 250); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', schedule); else schedule();

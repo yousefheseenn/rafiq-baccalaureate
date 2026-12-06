@@ -204,6 +204,30 @@
     }
   }
 
+  function interceptClick(e) {
+    var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!btn) return;
+    if (!/دخول|إنشاء حساب/.test(btn.textContent || '')) return;
+    var em = emailInput();
+    if (!em) return;
+    var v = (em.value || '').trim();
+    if (!v || v.indexOf('@') !== -1) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    onSubmit(e);
+  }
+  document.addEventListener('click', interceptClick, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var em = emailInput();
+    if (!em) return;
+    var v = (em.value || '').trim();
+    if (!v || v.indexOf('@') !== -1) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    onSubmit(e);
+  }, true);
+
   setInterval(hook, 900);
   document.addEventListener('DOMContentLoaded', hook);
   hook();

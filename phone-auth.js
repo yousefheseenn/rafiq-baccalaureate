@@ -217,6 +217,28 @@
     localStorage.setItem('bac.session', JSON.stringify(session));
     return session;
   }
+  async function signUp(email, password) {
+    var r = await fetch(SUPA + '/auth/v1/signup', {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: password })
+    });
+    var b = await r.json().catch(function () { return {}; });
+    if (b && b.access_token) {
+      var session = {
+        access_token: b.access_token,
+        refresh_token: b.refresh_token,
+        email: b.user && b.user.email ? b.user.email : email,
+        user_id: b.user ? b.user.id : '',
+        expires_at: b.expires_at || Math.floor(Date.now() / 1000) + (b.expires_in || 3600)
+      };
+      localStorage.setItem('bac.session', JSON.stringify(session));
+      return session;
+    }
+    /* لو الإيميل محتاج تأكيد، بنعمل دخول بالباسورد اللي اتكتب */
+    return await signIn(email, password);
+  }
+
   async function savePhone(session, phone) {
     try {
       await fetch(SUPA + '/rest/v1/profiles?user_id=eq.' + session.user_id, {
@@ -267,6 +289,7 @@
   }
 
   var busy = false;
+  var pendingSignup = '';
   async function onSubmit(e) {
     var em = emailInput();
     var pw = passInput();
@@ -308,7 +331,20 @@
     try {
       if (!validPhone(value)) { showMessage('رقم التلفون مش مظبوط. اكتبه بالشكل ده: 01xxxxxxxxx'); busy = false; return; }
       var res = await rpc(value, password);
-      if (res.status === 'no_user') { showMessage(MSG_NO_USER); busy = false; return; }
+      if (res.status === 'no_user') {
+        if (pendingSignup !== norm(value)) {
+          pendingSignup = norm(value);
+          showMessage('الرقم ده مش متسجل عندنا. اضغط الزرار تاني عشان نعملك حساب جديد بالباسورد ده.', 'ok');
+          busy = false;
+          return;
+        }
+        var ns = await signUp(norm(value) + '@phone.rafiq.app', password);
+        await savePhone(ns, value);
+        showMessage('تم إنشاء حسابك. بنحوّلك…', 'ok');
+        setTimeout(function () { location.reload(); }, 800);
+        busy = false;
+        return;
+      }
       if (res.status === 'bad_password') { showMessage(MSG_BAD_PASS); busy = false; return; }
       if (res.status === 'ok' && res.email) {
         await signIn(res.email, password);

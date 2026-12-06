@@ -26,8 +26,11 @@
             var e = all[i];
             var tx = (e.textContent || '').trim();
             if (/^فاضل\s*[\u0660-\u0669\d]+\s*يوم(\s*على\s*الامتحان)?$/.test(tx)) {
-                e.textContent = t;
-                e.setAttribute('data-rafiq-date', '1');
+                e.textContent = '';
+                e.style.setProperty('display', 'none', 'important');
+            }
+            if (/^(الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)،?\s*[\u0660-\u0669\d]+\s*ديسمبر\s*٢٠٢٦$/.test(tx)) {
+                e.style.setProperty('display', 'none', 'important');
             }
         }
     }

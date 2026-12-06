@@ -81,8 +81,18 @@
         }
     }
 
+    function injectPill() {
+        if (document.querySelector('[data-rafiq-sadaqah-pill]')) return;
+        var a = document.createElement('a');
+        a.href = TARGET;
+        a.setAttribute('data-rafiq-sadaqah-pill', '1');
+        a.textContent = LABEL;
+        a.style.cssText = 'position:fixed;inset-inline-start:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:2147483000;padding:8px 14px;border-radius:999px;background:rgba(18,48,94,.92);color:#fff;font-size:13px;text-decoration:none;box-shadow:0 8px 24px rgba(4,12,32,.28);backdrop-filter:blur(6px)';
+        document.body.appendChild(a);
+    }
+
     function run() {
-        try { injectNav(); injectMore(); injectStaticSpots(); } catch (e) {}
+        try { injectNav(); injectMore(); injectStaticSpots(); injectPill(); } catch (e) {}
     }
 
     var scheduled = false;

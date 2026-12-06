@@ -118,7 +118,17 @@
   var SUPA='https://rwnpsdfqanojmwwcanpp.supabase.co';
   var KEY='sb_publishable_ikZFoUeoSM31C1qb4NS7ZA_la9DmZu6';
   var AKEY='sb-rwnpsdfqanojmwwcanpp-auth-token';
-  function token(){ try{ var raw=localStorage.getItem(AKEY); if(!raw) return null; var o=JSON.parse(raw); return (o&&o.access_token)||null; }catch(e){ return null; } }
+  function token(){
+    try{
+      var raw=localStorage.getItem('bac.session');
+      if(raw){ var o=JSON.parse(raw); if(o && o.access_token) return o.access_token; }
+    }catch(e){}
+    try{
+      var raw2=localStorage.getItem(AKEY);
+      if(raw2){ var p=JSON.parse(raw2); return (p&&p.access_token)||null; }
+    }catch(e){}
+    return null;
+  }
   function lock(){ document.documentElement.className += ' rafiq-locked'; }
   var t=token();
   if(!t){ lock(); return; }

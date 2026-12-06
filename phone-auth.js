@@ -5,8 +5,9 @@
 (function () {
   var SUPA = 'https://rwsupabase'.replace('rwsupabase','rwnpsdfqanojmwwcanpp') + '.supabase.co';
   var KEY = 'sb_publishable_ikZFoUeoSM31C1qb4NS7ZA_la9DmZu6';
-  var MSG_NO_USER = 'الرقم ده مش متسجل عندنا. اعمل حساب جديد.';
-  var MSG_BAD_PASS = 'الباسورد غلط. جرّب تاني.';
+  var MSG_NO_USER = 'الرقم ده مش متسجل عندنا.';
+  var MSG_BAD_PASS = 'الباسورد غلط.';
+  var MSG_EMAIL_OFF = 'الدخول برقم التلفون بس. اكتب رقمك بالشكل ده: 01xxxxxxxxx';
   var MSG_NET = 'حصلت مشكلة في الاتصال. جرّب تاني بعد شوية.';
   var MSG_PHONE_REQ = 'اكتب رقم تلفونك (01xxxxxxxxx) عشان تقدر تدخل بيه بعدين.';
   var MSG_NEW_EMAIL = 'الإيميل ده جديد. اكتب رقم تلفونك تحت عشان نكمّل إنشاء الحساب.';
@@ -169,6 +170,21 @@
     return box;
   }
 
+  function hideExtraPhoneFields() {
+    var mine = document.getElementById('rafiq-phone');
+    [].slice.call(document.querySelectorAll('input')).forEach(function (i) {
+      if (i === mine || i.type === 'password') return;
+      var lab = i.closest('label');
+      var txt = ((lab ? lab.innerText : '') + ' ' + (i.previousElementSibling ? i.previousElementSibling.textContent : '')).trim();
+      var looksPhone = /تأكيد|التلفون|الهاتف|01x/.test(txt) || /^01x/i.test(i.placeholder || '');
+      if (!looksPhone) return;
+      if (i.getAttribute('data-rafiq-phone') === '1') return;
+      var host = lab || i.parentElement;
+      if (host) host.style.display = 'none';
+      i.setAttribute('data-rafiq-hidden', '1');
+    });
+  }
+
   function relabel() {
     injectCss();
     var ins = [].slice.call(document.querySelectorAll('label, span, p, div')).filter(function (e) {
@@ -184,10 +200,13 @@
     var em = emailInput();
     if (em && em.getAttribute('data-rafiq-phone') !== '1') {
       em.setAttribute('data-rafiq-phone', '1');
-      em.placeholder = '01xxxxxxxxx أو you@example.com';
-      em.setAttribute('dir', 'auto');
+      em.placeholder = '01xxxxxxxxx';
+      em.setAttribute('inputmode', 'tel');
+      em.setAttribute('dir', 'ltr');
+      em.style.textAlign = 'left';
     }
-    if (submitBtn()) { messageBox(); linksRow(); }
+    hideExtraPhoneFields();
+    if (submitBtn()) messageBox();
   }
 
   async function rpc(phone, password) {
@@ -300,9 +319,12 @@
     if (!value) { showMessage('اكتب رقم التلفون أو الإيميل الأول.'); return; }
 
     if (value.indexOf('@') !== -1) {
-      if (window.__rafiqAllowEmail) return;
       e.preventDefault();
       e.stopPropagation();
+      showMessage(MSG_EMAIL_OFF);
+      return;
+    }
+    if (false) {
       if (busy) return;
       busy = true;
       clearMessage();

@@ -238,12 +238,18 @@
     if (!s || !s.access_token || !s.user_id) return;
     pendingBusy = true;
     try {
-      await fetch(SUPA + '/rest/v1/profiles?user_id=eq.' + s.user_id, {
+      var r = await fetch(SUPA + '/rest/v1/profiles?user_id=eq.' + s.user_id, {
         method: 'PATCH',
         headers: { apikey: KEY, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
         body: JSON.stringify({ phone: pending })
       });
-      sessionStorage.removeItem('rafiq.pendingPhone');
+      if (r.ok) {
+        sessionStorage.removeItem('rafiq.pendingPhone');
+        showMessage('تم إنشاء حسابك، ورقم تلفونك اتحفظ.', 'ok');
+      } else if (r.status === 409) {
+        sessionStorage.removeItem('rafiq.pendingPhone');
+        showMessage('الرقم ده مستخدم في حساب تاني. اختار رقم مختلف من الإعدادات.');
+      }
     } catch (e) {}
     pendingBusy = false;
   }

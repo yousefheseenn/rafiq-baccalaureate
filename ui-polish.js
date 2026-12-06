@@ -29,7 +29,7 @@
                 e.textContent = '';
                 e.style.setProperty('display', 'none', 'important');
             }
-            if (/^(الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)،?\s*[\u0660-\u0669\d]+\s*ديسمبر\s*٢٠٢٦$/.test(tx)) {
+            if (/^(الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)،?\s*[\u0660-\u0669\d]+\s*ديسمبر\s*[\u0660-\u0669\d]+$/.test(tx)) {
                 e.style.setProperty('display', 'none', 'important');
             }
         }

@@ -33,10 +33,8 @@
     box = document.createElement('p');
     box.id = 'rafiq-phone-msg';
     box.setAttribute('role', 'alert');
-    box.style.cssText = 'margin:10px 0 0;font-size:14px;line-height:1.6;color:#b3261e;background:rgba(179,38,30,.08);border:1px solid rgba(179,38,30,.25);border-radius:12px;padding:10px 12px;display:none';
-    var p = passInput();
-    var host = p ? (formOf(p) || p.parentElement) : null;
-    if (host) host.appendChild(box);
+    box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:2147483000;margin:0;font-size:14px;line-height:1.7;color:#b3261e;background:#fff;border:1px solid rgba(179,38,30,.35);border-radius:14px;padding:12px 14px;display:none;box-shadow:0 10px 30px rgba(4,12,32,.18)';
+    document.body.appendChild(box);
     return box;
   }
   function showMessage(text, tone) {

@@ -29,6 +29,16 @@
     });
   }
 
+  function attach() {
+    if (!wrap) return;
+    var host = document.querySelector('.bac-app');
+    if (!host) return;
+    var input = document.querySelector('.bac-input');
+    var ref = input ? input.nextSibling : host.firstChild;
+    if (ref === wrap) return;
+    if (wrap.parentNode !== host || wrap.nextSibling !== ref) host.insertBefore(wrap, ref);
+  }
+
   async function build(btn) {
     if (building) return;
     building = true;
@@ -42,10 +52,9 @@
     note.style.margin = '10px 0 6px';
     note.textContent = 'بيتجمّع…';
     wrap.appendChild(note);
-    var input = document.querySelector('.bac-input');
-    (input ? input.parentNode : document.querySelector('.bac-app')).insertBefore(wrap, input ? input.nextSibling : null);
     document.documentElement.setAttribute('data-laws-all', '1');
-    await sleep(60);
+    attach();
+    await sleep(80);
     var total = 0;
     for (var i = 0; i < chips.length; i++) {
       var label = (chips[i].textContent || '').replace(/\s*[\(（].*$/, '').trim();
@@ -59,7 +68,9 @@
         total += clone.querySelectorAll('.law-item').length;
         wrap.appendChild(clone);
       });
+      attach();
     }
+    attach();
     note.textContent = 'كل القوانين (' + total + ' قانون في ' + chips.length + ' مواد)';
     chips.forEach(function (c) { c.classList.remove('is-active'); });
     if (btn) btn.classList.add('is-active');
@@ -68,12 +79,31 @@
     building = false;
   }
 
+  function chipTotal(subj) {
+    var total = 0;
+    subj.forEach(function (b) {
+      var m = (b.textContent || '').match(/[\(（]\s*([\u0660-\u0669\d]+)\s*[\)）]/);
+      if (m) total += parseInt(m[1].replace(/[\u0660-\u0669]/g, function (d) { return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d); }), 10) || 0;
+    });
+    return total;
+  }
+
+  function updateLabel(btn, subj) {
+    var t = chipTotal(subj);
+    if (t > 0 && btn.textContent !== '\u0627\u0644\u0643\u0644 (' + t + ')') btn.textContent = '\u0627\u0644\u0643\u0644 (' + t + ')';
+  }
+
   function mount() {
     var box = document.querySelector('.bac-chips');
     if (!box) { if (wrap) clearAll(); return; }
-    if (box.querySelector('.bac-chip[data-all="1"]')) return;
     var subj = subjects();
     if (!subj.length) return;
+    var existing = box.querySelector('.bac-chip[data-all="1"]');
+    if (existing) {
+      if (!/\d/.test(existing.textContent) || /[\u0660-\u0669\d]/.test(existing.textContent)) updateLabel(existing, subj);
+      if (wrap) attach();
+      return;
+    }
     var total = 0;
     subj.forEach(function (b) {
       var m = (b.textContent || '').match(/[\(（]\s*([\u0660-\u0669\d]+)\s*[\)）]/);

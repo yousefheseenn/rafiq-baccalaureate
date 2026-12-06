@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>إحصائيات الموقع — رفيق البكالوريا</title>
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#12305e" />
+<style>
+    :root { --navy:#12305e; --ink:#1f2a44; --ink2:#5a6580; --line:rgba(18,48,94,.14); }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif; background:#f4f5f8; color:var(--ink); padding:20px 14px 40px; }
+    .wrap { max-width:1000px; margin:0 auto; }
+    h1 { font-size:22px; color:var(--navy); margin:0 0 4px; }
+    .sub { color:var(--ink2); font-size:14px; margin-bottom:18px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+    .kpi { background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px; }
+    .kpi .n { font-size:26px; font-weight:700; color:var(--navy); }
+    .kpi .l { font-size:13px; color:var(--ink2); margin-top:4px; }
+    table { width:100%; border-collapse:collapse; font-size:14px; }
+    th,td { text-align:start; padding:8px 6px; border-bottom:1px solid var(--line); }
+    th { color:var(--ink2); font-weight:600; font-size:13px; }
+    form { display:flex; gap:8px; flex-wrap:wrap; }
+    input { flex:1 1 180px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; font-family:inherit; }
+    button { padding:10px 18px; border:0; border-radius:12px; background:var(--navy); color:#fff; font-family:inherit; font-size:14px; cursor:pointer; }
+    .msg { font-size:13px; color:#a33; margin-top:8px; min-height:18px; }
+    .muted { color:var(--ink2); font-size:13px; }
+    @media (max-width:480px){ .kpi .n{font-size:22px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+    <h1>إحصائيات الموقع</h1>
+    <div class="sub">بيانات حقيقية من زوار الموقع — للفريق بس.</div>
+
+    <div class="card" id="loginCard">
+        <div style="font-size:14px;margin-bottom:10px">ادخل بحساب الإدارة عشان تشوف الأرقام.</div>
+        <form id="loginForm">
+            <input id="email" type="email" placeholder="الإيميل" autocomplete="username" required />
+            <input id="pass" type="password" placeholder="الباسورد" autocomplete="current-password" required />
+            <button type="submit">دخول</button>
+        </form>
+        <div class="msg" id="msg"></div>
+    </div>
+
+    <div id="dash" style="display:none">
+        <div class="grid" id="kpis"></div>
+        <div class="card" style="margin-top:14px">
+            <div style="font-weight:700;margin-bottom:8px">مين فاتح الموقع دلوقتي (آخر ٥ دقايق)</div>
+            <div id="active"></div>
+        </div>
+        <div class="card">
+            <div style="font-weight:700;margin-bottom:8px">أكتر الصفحات</div>
+            <div id="pages"></div>
+        </div>
+        <div class="card">
+            <div style="font-weight:700;margin-bottom:8px">آخر ٧ أيام</div>
+            <div id="days"></div>
+        </div>
+        <div class="muted" id="updated"></div>
+    </div>
+</div>
+<script>
+(function(){
+    var SUPA='https://rwnpsdfqanojmwwcanpp.supabase.co';
+    var KEY='sb_publishable_ikZFoUeoSM31C1qb4NS7ZA_la9DmZu6';
+    var TOKEN='rafiq.stats.token';
+    var msg=document.getElementById('msg');
+
+    function el(tag, text, style){ var e=document.createElement(tag); if(text!==undefined) e.textContent=text; if(style) e.style.cssText=style; return e; }
+    function table(headers, rows){
+        var t=document.createElement('table');
+        var tr=document.createElement('tr');
+        headers.forEach(function(h){ tr.appendChild(el('th',h)); });
+        t.appendChild(tr);
+        rows.forEach(function(r){
+            var row=document.createElement('tr');
+            r.forEach(function(c){ row.appendChild(el('td', String(c))); });
+            t.appendChild(row);
+        });
+        return t;
+    }
+    function fmt(ts){ try { return new Date(ts).toLocaleString('ar-EG',{hour12:false}); } catch(e){ return ts; } }
+
+    function render(d){
+        document.getElementById('loginCard').style.display='none';
+        document.getElementById('dash').style.display='block';
+        var kpis=document.getElementById('kpis'); kpis.innerHTML='';
+        [['دلوقتي (٥ دقايق)', d.active_5m], ['زيارات النهاردة', d.views_today], ['زوار النهاردة', d.visitors_today], ['آخر ٧ أيام', d.views_7d], ['آخر ٣٠ يوم', d.views_30d], ['كل الزيارات', d.views_all]].forEach(function(p){
+            var c=el('div', undefined, '');
+            c.className='kpi';
+            c.appendChild(el('div', String(p[1]||0), ''));
+            c.firstChild.className='n';
+            var l=el('div', p[0]); l.className='l';
+            c.appendChild(l);
+            kpis.appendChild(c);
+        });
+        var act=document.getElementById('active'); act.innerHTML='';
+        if(!d.active_list || !d.active_list.length){ act.appendChild(el('div','مفيش حد فاتح الموقع دلوقتي.','color:#5a6580;font-size:14px')); }
+        else {
+            act.appendChild(table(['الجلسة','آخر صفحة','آخر ظهور','التوقيت','الشاشة'], d.active_list.map(function(a){
+                return [a.session, a.page||'', fmt(a.last), a.tz||'', a.screen||''];
+            })));
+        }
+        var pg=document.getElementById('pages'); pg.innerHTML='';
+        pg.appendChild(table(['الصفحة','عدد الفتحات'], (d.top_pages||[]).map(function(p){ return [p.page||'', p.c]; })));
+        var dy=document.getElementById('days'); dy.innerHTML='';
+        dy.appendChild(table(['اليوم','زيارات','زوار'], (d.by_day||[]).map(function(p){ return [p.day, p.views, p.visitors]; })));
+        document.getElementById('updated').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG',{hour12:false});
+    }
+
+    function load(){
+        var tok=localStorage.getItem(TOKEN);
+        if(!tok){ document.getElementById('loginCard').style.display='block'; return; }
+        fetch(SUPA+'/rest/v1/rpc/site_stats',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:'{}'})
+            .then(function(r){ if(r.status===401||r.status===403) throw new Error('auth'); return r.json(); })
+            .then(function(d){ if(d && d.message) throw new Error(d.message); render(d); })
+            .catch(function(){ localStorage.removeItem(TOKEN); document.getElementById('loginCard').style.display='block'; });
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function(e){
+        e.preventDefault();
+        msg.textContent='';
+        var email=document.getElementById('email').value.trim();
+        var pass=document.getElementById('pass').value;
+        fetch(SUPA+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pass})})
+            .then(function(r){ return r.json(); })
+            .then(function(d){
+                if(!d.access_token){ msg.textContent = d.error_description || d.msg || 'الدخول فشل.'; return; }
+                localStorage.setItem(TOKEN, d.access_token);
+                load();
+            })
+            .catch(function(){ msg.textContent='مشكلة في الاتصال.'; });
+    });
+
+    load();
+    setInterval(function(){ if(localStorage.getItem(TOKEN)) load(); }, 15000);
+})();
+</script>
+</body>
+</html>

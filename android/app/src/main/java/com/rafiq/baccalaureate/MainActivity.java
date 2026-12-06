@@ -26,6 +26,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         Reminders.ensureChannel(this);
         Reminders.schedule(this);
+        NotifSync.schedule(this);
         askNotificationPermission();
 
         web = new WebView(this);
@@ -88,7 +89,7 @@ public class MainActivity extends Activity {
     public class Bridge {
         @JavascriptInterface
         public String appVersion() {
-            return "1.3";
+            return "1.4";
         }
 
         @JavascriptInterface
@@ -104,6 +105,12 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() {
                 public void run() { askNotificationPermission(); }
             });
+        }
+
+        @JavascriptInterface
+        public String setUser(String uid) {
+            NotifSync.setUser(MainActivity.this, uid);
+            return "ok";
         }
 
         @JavascriptInterface

@@ -118,6 +118,7 @@
     box.appendChild(btn);
     box.addEventListener('click', function (e) {
       var t = e.target.closest ? e.target.closest('.bac-chip') : null;
+      if (building) return;
       if (t && t.getAttribute('data-all') !== '1' && wrap) clearAll();
     }, true);
     var inp = document.querySelector('.bac-input');

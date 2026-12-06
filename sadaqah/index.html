@@ -122,10 +122,9 @@
   function lock(){ document.documentElement.className += ' rafiq-locked'; }
   var t=token();
   if(!t){ lock(); return; }
-  fetch(SUPA+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+t}})
-    .then(function(r){ if(r.status!==200) throw new Error('auth'); return fetch(SUPA+'/rest/v1/sadaqah_content?id=eq.1&select=html',{headers:{apikey:KEY,Authorization:'Bearer '+t}}); })
-    .then(function(r){ if(!r.ok) throw new Error('data'); return r.json(); })
-    .then(function(rows){ if(!rows || !rows.length || !rows[0].html) throw new Error('empty'); document.getElementById('sadaqahContent').innerHTML=rows[0].html; })
+  fetch(SUPA+'/rest/v1/rpc/sadaqah_get',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+t},body:'{}'})
+    .then(function(r){ if(!r.ok) throw new Error('auth'); return r.text(); })
+    .then(function(txt){ var html=JSON.parse(txt); if(!html) throw new Error('empty'); document.getElementById('sadaqahContent').innerHTML=html; })
     .catch(lock);
 })();
 </script>

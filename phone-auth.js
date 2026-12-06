@@ -18,7 +18,9 @@
   function validPhone(p) { return /^201[0-9]{9}$/.test(norm(p)); }
 
   function emailInput() {
-    return document.querySelector('input[type="email"], input[name="email"], input[autocomplete="email"]');
+    return document.querySelector('input[data-rafiq-phone="1"]') ||
+      document.querySelector('input[type="email"], input[name="email"], input[autocomplete="email"]') ||
+      document.querySelector('form input[type="text"]');
   }
   function passInput() {
     return document.querySelector('input[type="password"]');

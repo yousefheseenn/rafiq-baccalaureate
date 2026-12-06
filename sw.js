@@ -1,5 +1,5 @@
-const CACHE = 'bac-1796554961';
-const BASE = ["./", "./index.html", "./app.js", "./app.css", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const CACHE = 'bac-1796557261';
+const BASE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 async function precache() {
     const cache = await caches.open(CACHE);
@@ -43,6 +43,18 @@ self.addEventListener('fetch', (event) => {
         return;
     }
     const url = new URL(request.url);
+    const hashed = url.origin === location.origin && (/\/app\.[0-9a-f]{8}\.(js|css)$/.test(url.pathname) || url.pathname.includes('/chunks/') || url.pathname.includes('/assets/'));
+    if (hashed) {
+        // الملفات اللي اسمها فيه hash مبيتغيرش — كاش أولًا، فالزيارة التانية مش بتحمّل حاجة
+        event.respondWith(
+            caches.match(request).then((cached) => cached || fetch(request).then((response) => {
+                const copy = response.clone();
+                caches.open(CACHE).then((cache) => cache.put(request, copy));
+                return response;
+            }))
+        );
+        return;
+    }
     const fresh = url.origin === location.origin && (/\.(js|css|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/'));
     if (fresh) {
         // app.js and app.css always come from the network first, so a new deploy lands on the next open

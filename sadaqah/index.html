@@ -83,8 +83,30 @@
         .hadith { font-size: 17px; }
     }
 </style>
+<style>
+.rafiq-locked body{visibility:hidden}
+#rafiqGate{display:none}
+.rafiq-locked #rafiqGate{display:flex;visibility:visible;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;padding:24px;background:#f4f5f8;font-family:"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;text-align:center}
+#rafiqGate .box{max-width:380px;background:#fff;border:1px solid rgba(18,48,94,.14);border-radius:18px;padding:22px 18px}
+#rafiqGate h2{font-size:18px;color:#12305e;margin:0 0 8px}
+#rafiqGate p{font-size:14px;color:#5a6580;line-height:1.8;margin:0 0 14px}
+#rafiqGate a{display:inline-block;padding:11px 22px;border-radius:12px;background:#12305e;color:#fff;text-decoration:none;font-size:14px}
+</style>
+<script>
+try{
+  var ok=false;
+  for(var i=0;i<localStorage.length;i++){ if(/^sb-.*-auth-token$/.test(localStorage.key(i)||'')){ ok=true; break; } }
+  if(!ok){ document.documentElement.className += ' rafiq-locked'; }
+}catch(e){ document.documentElement.className += ' rafiq-locked'; }
+</script>
 </head>
 <body>
+<div id="rafiqGate"><div class="box">
+    <h2>الصفحة دي للمسجلين</h2>
+    <p>صفحة الصدقة الجارية بتظهر بعد تسجيل الدخول. ادخل بحسابك وبعدها ارجع للصفحة.</p>
+    <a href="../">تسجيل الدخول</a>
+</div></div>
+
 <div class="wrap">
     <div class="top">
         <a class="back" href="../index.html">→ رجوع للموقع</a>

@@ -19,7 +19,8 @@ android {
             // مفيش أي باسورد أو ملف مفتاح في الريبو.
             // المفتاح بيتحط وقت البناء فقط (GitHub secret)، والباسوردات من متغيرات البيئة.
             def storePass = System.getenv('RAFIQ_STORE_PASSWORD')
-            def keyPass = System.getenv('RAFIQ_KEY_PASSWORD') ?: storePass
+            // PKCS12 مفتاح واحد للاتنين، فباسورد المفتاح هو نفسه باسورد الملف
+            def keyPass = storePass
             def alias = System.getenv('RAFIQ_KEY_ALIAS') ?: 'rafiq'
             def ksPath = System.getenv('RAFIQ_KEYSTORE_PATH') ?: '../keystore/rafiq.jks'
             if (storePass == null || storePass.isEmpty()) {

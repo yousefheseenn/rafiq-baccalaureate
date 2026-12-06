@@ -91,8 +91,6 @@
     var em = emailInput();
     if (em && em.getAttribute('data-rafiq-phone') !== '1') {
       em.setAttribute('data-rafiq-phone', '1');
-      em.setAttribute('type', 'text');
-      em.setAttribute('inputmode', 'text');
       em.placeholder = '01xxxxxxxxx أو you@example.com';
       em.style.direction = 'ltr';
       em.style.textAlign = 'left';

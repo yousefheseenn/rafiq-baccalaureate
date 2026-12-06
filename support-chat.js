@@ -166,10 +166,19 @@
         headers: { apikey: KEY, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
         body: JSON.stringify({ user_id: s.user_id, kind: 'psych', body: text })
       });
-      if (!r.ok) throw new Error('t ' + r.status);
+      if (!r.ok) {
+        var why = r.status === 401
+          ? 'الجلسة انتهت، سجّل دخول تاني وبعدها ابعت الرسالة تاني.'
+          : 'مش عارف أحفظ رسالتك دلوقتي (خطأ ' + r.status + '). جرّب تاني بعد شوية.';
+        log(why, 'a');
+        chips([{ label: 'جرّب تاني', onPick: function () { saveTicket(text); } }, { label: 'رجوع', onPick: menu }]);
+        return;
+      }
       log('وصلت. اتسجلت تذكرة للإدارة وهنرد عليك هنا في نفس الشات.', 'a');
     } catch (e) {
-      log('مش عارف أوصل للسيرفر دلوقتي. جرّب تاني بعد شوية.', 'a');
+      log('مش عارف أحفظ رسالتك دلوقتي (مشكلة في الاتصال). جرّب تاني بعد شوية.', 'a');
+      chips([{ label: 'جرّب تاني', onPick: function () { saveTicket(text); } }, { label: 'رجوع', onPick: menu }]);
+      return;
     }
     chips([{ label: 'رجوع', onPick: menu }]);
   }

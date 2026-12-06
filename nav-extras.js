@@ -55,8 +55,34 @@
         host.insertBefore(box, host.firstChild ? host.firstChild.nextSibling : null);
     }
 
+    function injectStaticSpots() {
+        var footer = document.querySelector('.bac-closing');
+        if (footer && !footer.querySelector('[data-rafiq-sadaqah]')) {
+            var sep = document.createTextNode(' · ');
+            var a = document.createElement('a');
+            a.href = TARGET;
+            a.setAttribute('data-rafiq-sadaqah', '1');
+            a.textContent = LABEL;
+            a.style.color = 'inherit';
+            footer.appendChild(sep);
+            footer.appendChild(a);
+        }
+        var head = document.querySelector('.bac-header');
+        if (head && !head.querySelector('[data-rafiq-sadaqah]')) {
+            var line = document.createElement('div');
+            line.style.cssText = 'margin-top:8px;font-size:13px';
+            var l = document.createElement('a');
+            l.href = TARGET;
+            l.setAttribute('data-rafiq-sadaqah', '1');
+            l.textContent = LABEL;
+            l.style.cssText = 'color:#12305e;text-decoration:none;border-bottom:1px dashed rgba(18,48,94,.35);padding-bottom:1px';
+            line.appendChild(l);
+            head.appendChild(line);
+        }
+    }
+
     function run() {
-        try { injectNav(); injectMore(); } catch (e) {}
+        try { injectNav(); injectMore(); injectStaticSpots(); } catch (e) {}
     }
 
     var scheduled = false;

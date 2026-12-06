@@ -1,0 +1,4 @@
+android/keystore/*.jks
+android/keystore/*.keystore
+keystore.properties
+local.properties

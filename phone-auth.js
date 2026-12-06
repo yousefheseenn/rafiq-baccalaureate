@@ -1,13 +1,15 @@
-/* phone-auth.js — additive runtime substitution for the login screen.
-   يدخّل برقم التلفون (أو الإيميل) + باسورد، ويورّي رسالة مختلفة لكل حالة:
-   الرقم مش متسجل / الباسورد غلط / مشكلة اتصال. مش بيمسّ الـbundle. */
+/* phone-auth.js — additive runtime substitution for the login screen (v9).
+   يدخّل برقم التلفون (أو الإيميل) + باسورد، ورسالة واضحة تحت الخانات لكل حالة.
+   الشاشة: خانة واحدة للرقم/الإيميل + خانة الباسورد + زرار واحد + رابطين تحتهم.
+   مش بيمسّ الـbundle. */
 (function () {
-  var SUPA = 'https://rwnpsdfqanojmwwcanpp.supabase.co';
+  var SUPA = 'https://rwsupabase'.replace('rwsupabase','rwnpsdfqanojmwwcanpp') + '.supabase.co';
   var KEY = 'sb_publishable_ikZFoUeoSM31C1qb4NS7ZA_la9DmZu6';
   var MSG_NO_USER = 'الرقم ده مش متسجل عندنا. اعمل حساب جديد.';
   var MSG_BAD_PASS = 'الباسورد غلط. جرّب تاني.';
   var MSG_NET = 'حصلت مشكلة في الاتصال. جرّب تاني بعد شوية.';
   var MSG_PHONE_REQ = 'اكتب رقم تلفونك (01xxxxxxxxx) عشان تقدر تدخل بيه بعدين.';
+  var MSG_NEW_EMAIL = 'الإيميل ده جديد. اكتب رقم تلفونك تحت عشان نكمّل إنشاء الحساب.';
 
   function norm(p) {
     var d = String(p || '').replace(/\D/g, '');
@@ -22,10 +24,36 @@
       document.querySelector('input[type="email"], input[name="email"], input[autocomplete="email"]') ||
       document.querySelector('form input[type="text"]');
   }
-  function passInput() {
-    return document.querySelector('input[type="password"]');
-  }
+  function passInput() { return document.querySelector('input[type="password"]'); }
   function formOf(el) { return el ? el.closest('form') : null; }
+  function submitBtn() {
+    return [].slice.call(document.querySelectorAll('button')).filter(function (b) {
+      return !b.closest('#rafiq-auth-links') && /دخول|إنشاء حساب/.test(b.textContent || '');
+    })[0];
+  }
+
+  var css = ''
+    + '#rafiq-phone-msg{margin:12px 0 0;font-size:13.5px;line-height:1.7;padding:10px 12px;border-radius:12px;'
+    + 'border:1px solid rgba(179,38,30,.28);background:rgba(179,38,30,.06);color:#b3261e;display:none;text-align:right}'
+    + '#rafiq-phone-msg[data-tone="ok"]{border-color:rgba(10,125,79,.28);background:rgba(10,125,79,.07);color:#0a7d4f}'
+    + '#rafiq-phone-field{display:none;margin-top:12px}'
+    + '#rafiq-phone-field.on{display:block}'
+    + '#rafiq-phone-field span{display:block;font-size:12.5px;opacity:.7;margin-bottom:6px;text-align:right}'
+    + '#rafiq-phone-field input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;'
+    + 'border:1px solid rgba(27,21,51,.2);font-family:inherit;font-size:15px;direction:ltr;text-align:left;background:#fff}'
+    + '#rafiq-auth-links{display:flex;justify-content:space-between;gap:10px;margin-top:14px}'
+    + '#rafiq-auth-links button{background:none;border:0;padding:6px 2px;font:inherit;font-size:13px;color:#2a4b8d;cursor:pointer;text-decoration:underline}'
+    + '#rafiq-reset{display:none;margin-top:12px;padding:12px;border-radius:12px;background:rgba(27,21,51,.04)}'
+    + '#rafiq-reset.on{display:block}'
+    + '#rafiq-reset input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(27,21,51,.2);font-family:inherit;font-size:14px;direction:ltr;text-align:left;background:#fff}'
+    + '#rafiq-reset button{margin-top:8px;width:100%;padding:10px;border-radius:10px;border:0;background:#2a4b8d;color:#fff;font:inherit;font-size:13.5px;cursor:pointer}';
+  function injectCss() {
+    if (document.getElementById('rafiq-auth-css')) return;
+    var s = document.createElement('style');
+    s.id = 'rafiq-auth-css';
+    s.textContent = css;
+    document.head.appendChild(s);
+  }
 
   function messageBox() {
     var box = document.getElementById('rafiq-phone-msg');
@@ -33,17 +61,16 @@
     box = document.createElement('p');
     box.id = 'rafiq-phone-msg';
     box.setAttribute('role', 'alert');
-    box.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;z-index:2147483000;margin:0;font-size:14px;line-height:1.7;color:#b3261e;background:#fff;border:1px solid rgba(179,38,30,.35);border-radius:14px;padding:12px 14px;display:none;box-shadow:0 10px 30px rgba(4,12,32,.18)';
-    document.body.appendChild(box);
+    var btn = submitBtn();
+    if (btn && btn.parentElement) btn.parentElement.insertBefore(box, btn);
+    else document.body.appendChild(box);
     return box;
   }
   function showMessage(text, tone) {
     var box = messageBox();
     box.textContent = text;
+    box.setAttribute('data-tone', tone === 'ok' ? 'ok' : 'err');
     box.style.display = 'block';
-    box.style.color = tone === 'ok' ? '#0a7d4f' : '#b3261e';
-    box.style.borderColor = tone === 'ok' ? 'rgba(10,125,79,.3)' : 'rgba(179,38,30,.25)';
-    box.style.background = tone === 'ok' ? 'rgba(10,125,79,.08)' : 'rgba(179,38,30,.08)';
   }
   function clearMessage() {
     var box = document.getElementById('rafiq-phone-msg');
@@ -58,24 +85,92 @@
     if (!host) return null;
     var wrap = document.createElement('label');
     wrap.id = 'rafiq-phone-field';
-    wrap.style.cssText = 'display:block;margin-top:12px';
     var span = document.createElement('span');
-    span.textContent = 'رقم التلفون (لو بتعمل حساب جديد)';
-    span.style.cssText = 'display:block;font-size:13px;opacity:.75;margin-bottom:6px';
+    span.textContent = 'رقم التلفون';
     var inp = document.createElement('input');
     inp.type = 'tel';
     inp.id = 'rafiq-phone';
     inp.inputMode = 'tel';
     inp.autocomplete = 'tel';
     inp.placeholder = '01xxxxxxxxx';
-    inp.style.cssText = 'width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid rgba(27,21,51,.2);font-family:inherit;font-size:15px;direction:ltr;text-align:left';
     wrap.appendChild(span);
     wrap.appendChild(inp);
-    host.insertBefore(wrap, messageBox());
+    var msg = document.getElementById('rafiq-phone-msg');
+    if (msg && msg.parentElement === host) host.insertBefore(wrap, msg);
+    else host.appendChild(wrap);
     return wrap;
+  }
+  function showPhoneField() { var f = phoneField(); if (f) f.classList.add('on'); }
+
+  function linksRow() {
+    var row = document.getElementById('rafiq-auth-links');
+    if (row) return row;
+    var btn = submitBtn();
+    if (!btn || !btn.parentElement) return null;
+    row = document.createElement('div');
+    row.id = 'rafiq-auth-links';
+    var a = document.createElement('button');
+    a.type = 'button';
+    a.textContent = 'إنشاء حساب جديد';
+    a.onclick = function () {
+      showPhoneField();
+      showMessage('اكتب إيميلك وباسوردك ورقم تلفونك، وبعدها اضغط «دخول أو إنشاء حساب».', 'ok');
+      var em = emailInput();
+      if (em) em.focus();
+    };
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = 'نسيت الباسورد';
+    b.onclick = function () {
+      var box = resetBox();
+      if (box) { box.classList.add('on'); var i = box.querySelector('input'); if (i) i.focus(); }
+    };
+    row.appendChild(a);
+    row.appendChild(b);
+    btn.parentElement.insertBefore(row, btn.nextSibling);
+    return row;
+  }
+
+  function resetBox() {
+    var box = document.getElementById('rafiq-reset');
+    if (box) return box;
+    var row = document.getElementById('rafiq-auth-links');
+    if (!row || !row.parentElement) return null;
+    box = document.createElement('div');
+    box.id = 'rafiq-reset';
+    var inp = document.createElement('input');
+    inp.type = 'email';
+    inp.placeholder = 'you@example.com';
+    var send = document.createElement('button');
+    send.type = 'button';
+    send.textContent = 'ابعتلي رابط تغيير الباسورد';
+    send.onclick = async function () {
+      var v = (inp.value || '').trim();
+      if (v.indexOf('@') === -1) { showMessage('اكتب إيميلك الأول.'); return; }
+      send.disabled = true;
+      send.textContent = 'بنبعت…';
+      try {
+        var r = await fetch(SUPA + '/auth/v1/recover', {
+          method: 'POST',
+          headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: v })
+        });
+        if (!r.ok) throw new Error('recover ' + r.status);
+        showMessage('لو الإيميل ده متسجل، هيوصلك رابط لتغيير الباسورد على بريدك.', 'ok');
+      } catch (e) {
+        showMessage(MSG_NET);
+      }
+      send.disabled = false;
+      send.textContent = 'ابعتلي رابط تغيير الباسورد';
+    };
+    box.appendChild(inp);
+    box.appendChild(send);
+    row.parentElement.insertBefore(box, row.nextSibling);
+    return box;
   }
 
   function relabel() {
+    injectCss();
     var ins = [].slice.call(document.querySelectorAll('label, span, p, div')).filter(function (e) {
       return e.children.length === 0 && (e.textContent || '').trim() === 'الإيميل';
     });
@@ -84,16 +179,15 @@
       return (e.textContent || '').indexOf('الدخول بالإيميل والباسورد') !== -1;
     });
     leads.forEach(function (e) {
-      e.textContent = 'الدخول برقم التلفون أو الإيميل والباسورد. الحساب بيحفظ تقدمك ويخليه ظاهر على أي جهاز. لو أول مرة، اكتب إيميلك وباسوردك ورقم تلفونك.';
+      e.textContent = 'ادخل برقم تلفونك أو إيميلك والباسورد. لو أول مرة، اضغط «إنشاء حساب جديد».';
     });
     var em = emailInput();
     if (em && em.getAttribute('data-rafiq-phone') !== '1') {
       em.setAttribute('data-rafiq-phone', '1');
       em.placeholder = '01xxxxxxxxx أو you@example.com';
-      em.style.direction = 'ltr';
-      em.style.textAlign = 'left';
+      em.setAttribute('dir', 'auto');
     }
-    phoneField();
+    if (submitBtn()) { messageBox(); linksRow(); }
   }
 
   async function rpc(phone, password) {
@@ -174,7 +268,7 @@
     var value = (em.value || '').trim();
     var password = pw.value || '';
     var ph = document.getElementById('rafiq-phone');
-    if (!value) return;
+    if (!value) { showMessage('اكتب رقم التلفون أو الإيميل الأول.'); return; }
 
     if (value.indexOf('@') !== -1) {
       if (window.__rafiqAllowEmail) return;
@@ -186,7 +280,7 @@
       var given = ph ? ph.value.trim() : '';
       var exists = await emailRegistered(value);
       if (exists === false) {
-        if (!given) { showMessage('رقم التلفون مطلوب لإنشاء حساب جديد.'); busy = false; return; }
+        if (!given) { showPhoneField(); showMessage(MSG_NEW_EMAIL, 'ok'); busy = false; return; }
         if (!validPhone(given)) { showMessage(MSG_PHONE_REQ); busy = false; return; }
         try { sessionStorage.setItem('rafiq.pendingPhone', norm(given)); } catch (err) {}
       } else if (given) {
@@ -194,20 +288,19 @@
         try { sessionStorage.setItem('rafiq.pendingPhone', norm(given)); } catch (err) {}
       }
       window.__rafiqAllowEmail = true;
-      var btn0 = [].slice.call(document.querySelectorAll('button')).filter(function (b) { return /دخول|إنشاء حساب/.test(b.textContent || ''); })[0];
+      var btn0 = submitBtn();
       if (btn0) btn0.click();
       setTimeout(function () { window.__rafiqAllowEmail = false; busy = false; flushPendingPhone(); }, 400);
       return;
     }
 
-    /* phone path: we own it */
     e.preventDefault();
     e.stopPropagation();
     if (busy) return;
     busy = true;
     clearMessage();
     try {
-      if (!validPhone(value)) { showMessage(MSG_PHONE_REQ); busy = false; return; }
+      if (!validPhone(value)) { showMessage('رقم التلفون مش مظبوط. اكتبه بالشكل ده: 01xxxxxxxxx'); busy = false; return; }
       var res = await rpc(value, password);
       if (res.status === 'no_user') { showMessage(MSG_NO_USER); busy = false; return; }
       if (res.status === 'bad_password') { showMessage(MSG_BAD_PASS); busy = false; return; }
@@ -233,20 +326,13 @@
     if (f && f.getAttribute('data-rafiq-phone') !== '1') {
       f.setAttribute('data-rafiq-phone', '1');
       f.addEventListener('submit', onSubmit, true);
-    } else if (!f && pw) {
-      /* no <form>: catch the button click */
-      var btn = [].slice.call(document.querySelectorAll('button')).filter(function (b) { return /دخول|إنشاء حساب/.test(b.textContent || ''); })[0];
-      if (btn && btn.getAttribute('data-rafiq-phone') !== '1') {
-        btn.setAttribute('data-rafiq-phone', '1');
-        btn.addEventListener('click', onSubmit, true);
-      }
     }
   }
 
   function interceptClick(e) {
     if (window.__rafiqAllowEmail) return;
     var btn = e.target && e.target.closest ? e.target.closest('button') : null;
-    if (!btn) return;
+    if (!btn || btn.closest('#rafiq-auth-links') || btn.closest('#rafiq-reset')) return;
     if (!/دخول|إنشاء حساب/.test(btn.textContent || '')) return;
     var em = emailInput();
     if (!em) return;

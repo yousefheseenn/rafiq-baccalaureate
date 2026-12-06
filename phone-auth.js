@@ -156,6 +156,18 @@
     pendingBusy = false;
   }
 
+  async function emailRegistered(email) {
+    try {
+      var r = await fetch(SUPA + '/rest/v1/rpc/email_registered', {
+        method: 'POST',
+        headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_email: email })
+      });
+      if (!r.ok) return null;
+      return await r.json();
+    } catch (e) { return null; }
+  }
+
   var busy = false;
   async function onSubmit(e) {
     var em = emailInput();
@@ -167,13 +179,26 @@
     if (!value) return;
 
     if (value.indexOf('@') !== -1) {
-      /* email path: let the app do its thing, then store the phone if given */
+      if (window.__rafiqAllowEmail) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (busy) return;
+      busy = true;
+      clearMessage();
       var given = ph ? ph.value.trim() : '';
-      if (given) {
-        if (!validPhone(given)) { e.preventDefault(); e.stopPropagation(); showMessage(MSG_PHONE_REQ); return; }
+      var exists = await emailRegistered(value);
+      if (exists === false) {
+        if (!given) { showMessage('رقم التلفون مطلوب لإنشاء حساب جديد.'); busy = false; return; }
+        if (!validPhone(given)) { showMessage(MSG_PHONE_REQ); busy = false; return; }
         try { sessionStorage.setItem('rafiq.pendingPhone', norm(given)); } catch (err) {}
-        flushPendingPhone();
+      } else if (given) {
+        if (!validPhone(given)) { showMessage(MSG_PHONE_REQ); busy = false; return; }
+        try { sessionStorage.setItem('rafiq.pendingPhone', norm(given)); } catch (err) {}
       }
+      window.__rafiqAllowEmail = true;
+      var btn0 = [].slice.call(document.querySelectorAll('button')).filter(function (b) { return /دخول|إنشاء حساب/.test(b.textContent || ''); })[0];
+      if (btn0) btn0.click();
+      setTimeout(function () { window.__rafiqAllowEmail = false; busy = false; flushPendingPhone(); }, 400);
       return;
     }
 
@@ -221,6 +246,7 @@
   }
 
   function interceptClick(e) {
+    if (window.__rafiqAllowEmail) return;
     var btn = e.target && e.target.closest ? e.target.closest('button') : null;
     if (!btn) return;
     if (!/دخول|إنشاء حساب/.test(btn.textContent || '')) return;
@@ -235,6 +261,7 @@
   document.addEventListener('click', interceptClick, true);
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter') return;
+    if (window.__rafiqAllowEmail) return;
     var em = emailInput();
     if (!em) return;
     var v = (em.value || '').trim();

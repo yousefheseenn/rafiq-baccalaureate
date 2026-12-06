@@ -10,10 +10,26 @@
         try { g = new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now); } catch (e) { g = ''; }
         try { h = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(now); } catch (e) { h = ''; }
         if (!g) return null;
-        return h ? (g + ' · ' + h + ' هـ') : g;
+        return h ? (g + ' · ' + h) : g;
+    }
+
+    function applyCounter() {
+        var t = text();
+        if (!t) return;
+        var nodes = document.querySelectorAll('p,div,span,h2,h3');
+        for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i];
+            if (n.children.length) continue;
+            var tx = (n.textContent || '').trim();
+            if (/^فاضل\s*\d+\s*يوم\s*على\s*الامتحان$/.test(tx)) {
+                n.textContent = t;
+                n.setAttribute('data-rafiq-date', t);
+            }
+        }
     }
 
     function apply() {
+        applyCounter();
         var el = document.querySelector(SEL);
         if (!el) return false;
         var t = text();

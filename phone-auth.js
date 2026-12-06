@@ -265,12 +265,14 @@
 
   async function savePhone(session, phone) {
     try {
-      await fetch(SUPA + '/rest/v1/profiles?user_id=eq.' + session.user_id, {
-        method: 'PATCH',
-        headers: { apikey: KEY, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-        body: JSON.stringify({ phone: norm(phone) })
+      var r = await fetch(SUPA + '/rest/v1/rpc/set_my_phone', {
+        method: 'POST',
+        headers: { apikey: KEY, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_phone: norm(phone) })
       });
-    } catch (e) {}
+      if (r.ok) return await r.json();
+      return null;
+    } catch (e) { return null; }
   }
 
   var pendingBusy = false;
@@ -284,15 +286,12 @@
     if (!s || !s.access_token || !s.user_id) return;
     pendingBusy = true;
     try {
-      var r = await fetch(SUPA + '/rest/v1/profiles?user_id=eq.' + s.user_id, {
-        method: 'PATCH',
-        headers: { apikey: KEY, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-        body: JSON.stringify({ phone: pending })
-      });
-      if (r.ok) {
+      var out = await savePhone(s, pending);
+      var st = out && out.status ? out.status : '';
+      if (st === 'ok') {
         sessionStorage.removeItem('rafiq.pendingPhone');
         showMessage('تم إنشاء حسابك، ورقم تلفونك اتحفظ.', 'ok');
-      } else if (r.status === 409) {
+      } else if (st === 'used') {
         sessionStorage.removeItem('rafiq.pendingPhone');
         showMessage('الرقم ده مستخدم في حساب تاني. اختار رقم مختلف من الإعدادات.');
       }

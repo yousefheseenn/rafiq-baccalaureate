@@ -6,4 +6,12 @@
     <string name="channel_desc">تنبيه يومي بميعاد المذاكرة</string>
     <string name="notif_title">وقت المذاكرة</string>
     <string name="notif_body">افتح رفيق وكمّل درس النهاردة</string>
+    <!-- التحديث -->
+    <string name="update_title">فيه نسخة جديدة من رفيق</string>
+    <string name="update_body">النسخة %1$s جاهزة. التحديث بيتم جوه التطبيق، وبياناتك بتفضل زي ما هي.</string>
+    <string name="update_body_plain">فيه نسخة جديدة جاهزة. التحديث بيتم جوه التطبيق، وبياناتك بتفضل زي ما هي.</string>
+    <string name="update_now">تحديث</string>
+    <string name="update_later">بعدين</string>
+    <string name="update_downloading">بينزّل التحديث…</string>
+    <string name="update_failed">التنزيل ماقدرش يكمل. جرّب تاني بعد شوية.</string>
 </resources>

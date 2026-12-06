@@ -22,6 +22,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: read version
+        id: ver
+        run: |
+          VC=$(grep -oP 'versionCode \K\d+' android/app/build.gradle | head -1)
+          VN=$(grep -oP 'versionName "\K[^"]+' android/app/build.gradle | head -1)
+          echo "code=$VC" >> "$GITHUB_OUTPUT"
+          echo "name=$VN" >> "$GITHUB_OUTPUT"
+          echo "versionCode $VC / versionName $VN"
       - name: build release apk
         run: gradle -p android assembleRelease --no-daemon
       - name: collect apk
@@ -33,8 +41,13 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
-          name: رفيق البكالوريا — APK رقم ${{ github.run_number }}
+          name: رفيق البكالوريا — نسخة ${{ steps.ver.outputs.name }} (APK رقم ${{ github.run_number }})
           body: |
-            تطبيق أندرويد بسيط يفتح موقع رفيق البكالوريا داخل WebView.
+            رفيق البكالوريا — نسخة ${{ steps.ver.outputs.name }}
+            versionCode: ${{ steps.ver.outputs.code }}
+            versionName: ${{ steps.ver.outputs.name }}
+
+            تطبيق أندرويد بسيط يفتح موقع رفيق البكالوريا داخل WebView، وفيه تذكير مذاكرة يومي.
             التثبيت: نزّل الملف من الأسفل واسمح بالتثبيت من مصدر غير معروف.
+            التطبيق بيفحص التحديثات لوحده من هنا، فمش محتاج تنزّل كل نسخة بإيدك.
           files: out/rafiq-baccalaureate.apk

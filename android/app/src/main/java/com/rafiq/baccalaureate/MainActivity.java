@@ -17,6 +17,7 @@ import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
     private static final String START_URL = "https://yousefheseenn.github.io/rafiq-baccalaureate/";
+    private long lastLoad = 0;
     private static final int REQ_NOTIF = 21;
     private WebView web;
 
@@ -53,8 +54,24 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        web.loadUrl(START_URL);
+        loadFresh();
         setContentView(web);
+        Updater.check(this);
+    }
+
+    /** بيحمّل الصفحة من الشبكة كل مرة (cache-buster)، والملفات الثابتة بتتكاش عادي. */
+    private void loadFresh() {
+        lastLoad = System.currentTimeMillis();
+        web.loadUrl(START_URL + "?open=" + lastLoad);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // لو التطبيق رجع بعد فترة طويلة، نحدّث الصفحة عشان أي تعديل في الموقع يبان
+        if (web != null && lastLoad > 0 && System.currentTimeMillis() - lastLoad > 10 * 60 * 1000) {
+            loadFresh();
+        }
     }
 
     private void askNotificationPermission() {
@@ -71,7 +88,7 @@ public class MainActivity extends Activity {
     public class Bridge {
         @JavascriptInterface
         public String appVersion() {
-            return "1.1";
+            return "1.2";
         }
 
         @JavascriptInterface

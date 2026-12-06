@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">رفيق البكالوريا</string>
+    <!-- غيّر النصوص من هنا فقط -->
+    <string name="channel_name">تذكير المذاكرة</string>
+    <string name="channel_desc">تنبيه يومي بميعاد المذاكرة</string>
+    <string name="notif_title">وقت المذاكرة</string>
+    <string name="notif_body">افتح رفيق وكمّل درس النهاردة</string>
+</resources>

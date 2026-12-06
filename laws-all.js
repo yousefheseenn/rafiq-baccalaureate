@@ -93,7 +93,15 @@
     if (t > 0 && btn.textContent !== '\u0627\u0644\u0643\u0644 (' + t + ')') btn.textContent = '\u0627\u0644\u0643\u0644 (' + t + ')';
   }
 
+  function onLawsPage() {
+    var h = (window.location.hash || '').replace(/^#\/?/, '');
+    if (h !== 'laws') return false;
+    var t = document.body.innerText || '';
+    return t.indexOf('\u0635\u0641\u062d\u0629 \u0627\u0644\u0642\u0648\u0627\u0646\u064a\u0646') !== -1;
+  }
+
   function mount() {
+    if (!onLawsPage()) { if (wrap) clearAll(); return; }
     var box = document.querySelector('.bac-chips');
     if (!box) { if (wrap) clearAll(); return; }
     var subj = subjects();

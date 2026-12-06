@@ -190,12 +190,17 @@
     var ins = [].slice.call(document.querySelectorAll('label, span, p, div')).filter(function (e) {
       return e.children.length === 0 && (e.textContent || '').trim() === 'الإيميل';
     });
-    ins.forEach(function (e) { e.textContent = 'رقم التلفون أو الإيميل'; });
-    var leads = [].slice.call(document.querySelectorAll('p')).filter(function (e) {
-      return (e.textContent || '').indexOf('الدخول بالإيميل والباسورد') !== -1;
+    ins.forEach(function (e) { e.textContent = 'رقم التلفون'; });
+    var alsoLabel = [].slice.call(document.querySelectorAll('label, span, p, div')).filter(function (e) {
+      return e.children.length === 0 && (e.textContent || '').trim() === 'رقم التلفون أو الإيميل';
+    });
+    alsoLabel.forEach(function (e) { e.textContent = 'رقم التلفون'; });
+    var leads = [].slice.call(document.querySelectorAll('p, div, span')).filter(function (e) {
+      var t = (e.textContent || '');
+      return e.children.length === 0 && (t.indexOf('الدخول بالإيميل والباسورد') !== -1 || t.indexOf('ادخل برقم تلفونك أو إيميلك') !== -1 || t.indexOf('برقم التلفون أو الإيميل') !== -1);
     });
     leads.forEach(function (e) {
-      e.textContent = 'ادخل برقم تلفونك أو إيميلك والباسورد. لو أول مرة، اضغط «إنشاء حساب جديد».';
+      e.textContent = 'ادخل برقم تلفونك والباسورد. لو أول مرة، اكتب رقمك والباسورد واضغط الزرار وهيتم عمل الحساب.';
     });
     var em = emailInput();
     if (em && em.getAttribute('data-rafiq-phone') !== '1') {

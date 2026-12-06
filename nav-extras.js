@@ -90,6 +90,10 @@
         document.head.appendChild(st);
     }
 
+    function pillBottom() {
+        return window.innerWidth <= 720 ? 'calc(88px + env(safe-area-inset-bottom,0px))' : 'calc(14px + env(safe-area-inset-bottom,0px))';
+    }
+
     function injectPill() {
         injectPillStyle();
         if (document.querySelector('[data-rafiq-sadaqah-pill]')) return;
@@ -97,7 +101,7 @@
         a.href = TARGET;
         a.setAttribute('data-rafiq-sadaqah-pill', '1');
         a.textContent = LABEL;
-        a.style.cssText = 'position:fixed;inset-inline-start:14px;bottom:var(--rafiq-pill-bottom,calc(14px + env(safe-area-inset-bottom,0px)));z-index:2147483000;padding:8px 14px;border-radius:999px;background:rgba(18,48,94,.92);color:#fff;font-size:13px;text-decoration:none;box-shadow:0 8px 24px rgba(4,12,32,.28);backdrop-filter:blur(6px)';
+        a.style.cssText = 'position:fixed;inset-inline-start:14px;bottom:' + pillBottom() + ';z-index:2147483000;padding:8px 14px;border-radius:999px;background:rgba(18,48,94,.92);color:#fff;font-size:13px;text-decoration:none;box-shadow:0 8px 24px rgba(4,12,32,.28);backdrop-filter:blur(6px)';
         document.body.appendChild(a);
     }
 

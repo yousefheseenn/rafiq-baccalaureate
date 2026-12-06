@@ -11,6 +11,37 @@
         document.head.appendChild(st);
     }
 
+    function dateText() {
+        var now = new Date(), g = '', h = '';
+        try { g = new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now); } catch (e) {}
+        try { h = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(now); } catch (e) {}
+        return g ? (h ? g + ' · ' + h : g) : '';
+    }
+
+    function killCounter() {
+        var t = dateText();
+        if (!t) return;
+        var all = document.querySelectorAll('p,span,div,b,strong');
+        for (var i = 0; i < all.length; i++) {
+            var e = all[i];
+            var tx = (e.textContent || '').trim();
+            if (/^فاضل\s*\d+\s*يوم\s*على\s*الامتحان$/.test(tx)) {
+                e.textContent = t;
+                e.setAttribute('data-rafiq-date', '1');
+            }
+        }
+    }
+
+    function highlight() {
+        var p = document.querySelector('.palestine');
+        if (!p) return;
+        p.style.setProperty('color', '#ffffff', 'important');
+        p.style.setProperty('opacity', '1', 'important');
+        p.style.setProperty('font-size', '16px', 'important');
+        p.style.setProperty('font-weight', '700', 'important');
+        p.style.setProperty('text-shadow', '0 1px 10px rgba(4,12,32,.45)', 'important');
+    }
+
     function unify() {
         var links = document.querySelectorAll('a');
         for (var i = 0; i < links.length; i++) {
@@ -20,7 +51,7 @@
         }
     }
 
-    function run() { try { style(); unify(); } catch (e) {} }
+    function run() { try { style(); unify(); killCounter(); highlight(); } catch (e) {} }
     var p = false;
     function schedule() { if (p) return; p = true; setTimeout(function () { p = false; run(); }, 250); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', schedule); else schedule();

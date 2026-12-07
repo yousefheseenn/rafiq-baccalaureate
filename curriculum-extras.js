@@ -440,11 +440,11 @@
     return null;
   }
 
-  function build(title) {
+  function fill(wrap, title) {
+    if (wrap.dataset.filled === '1') return;
+    wrap.dataset.filled = '1';
+    wrap.innerHTML = '';
     var o = byLesson ? byLesson[(title || '').trim()] : null;
-    var wrap = document.createElement('div');
-    wrap.className = 'exl-panel';
-    wrap.style.cssText = 'margin:8px 0 4px;padding:12px 14px;border-radius:12px;background:var(--ds-raised,#f6f7fb);display:none';
     if (o) {
       var items = o.items;
       if (typeof items === 'string') { try { items = JSON.parse(items); } catch (e) { items = [items]; } }
@@ -497,14 +497,17 @@
         btn.type = 'button';
         btn.className = 'bac-sum-btn';
         btn.textContent = 'الشرح والنواتج';
-        var panel = build(titleEl.textContent);
-        btn.addEventListener('click', (function (p, b) {
+        var panel = document.createElement('div');
+        panel.className = 'exl-panel';
+        panel.style.cssText = 'margin:8px 0 4px;padding:12px 14px;border-radius:12px;background:var(--ds-raised,#f6f7fb);display:none';
+        btn.addEventListener('click', (function (p, b, tEl) {
           return function () {
+            fill(p, tEl.textContent);
             var open = p.style.display !== 'none';
             p.style.display = open ? 'none' : 'block';
             b.textContent = open ? 'الشرح والنواتج' : 'إخفاء';
           };
-        })(panel, btn));
+        })(panel, btn, titleEl));
         text.appendChild(btn);
         text.appendChild(panel);
       }

@@ -27,10 +27,25 @@
     return fetch(SUPA + '/rest/v1' + path, o);
   }
 
+  function fetchAll(path) {
+    var out = [], off = 0;
+    function step() {
+      return api(path + '&limit=1000&offset=' + off)
+        .then(function (r) { return r.json(); })
+        .then(function (rows) {
+          if (!Array.isArray(rows) || !rows.length) return out;
+          out = out.concat(rows);
+          off += rows.length;
+          if (rows.length < 1000) return out;
+          return step();
+        });
+    }
+    return step();
+  }
+
   function loadCounts() {
     if (counts) return Promise.resolve(counts);
-    return api('/content_questions?select=subject&active=eq.true&limit=20000')
-      .then(function (r) { return r.json(); })
+    return fetchAll('/content_questions?select=subject&active=eq.true')
       .then(function (rows) {
         var c = {};
         (rows || []).forEach(function (q) { c[q.subject] = (c[q.subject] || 0) + 1; });
@@ -43,7 +58,8 @@
   function examCard() {
     var cards = document.querySelectorAll('.bac-card');
     for (var i = 0; i < cards.length; i++) {
-      if (cards[i].innerText && cards[i].innerText.indexOf('امتحن على درس') !== -1) return cards[i];
+      var t = cards[i].innerText || '';
+      if (t.indexOf('المادة') !== -1 && cards[i].querySelector('.bac-chips')) return cards[i];
     }
     return null;
   }
@@ -237,21 +253,32 @@
     return fetch(SUPA + '/rest/v1' + path, o);
   }
 
+  function fetchAll(path) {
+    var out = [], off = 0;
+    function step() {
+      return api(path + '&limit=1000&offset=' + off)
+        .then(function (r) { return r.json(); })
+        .then(function (rows) {
+          if (!Array.isArray(rows) || !rows.length) return out;
+          out = out.concat(rows);
+          off += rows.length;
+          if (rows.length < 1000) return out;
+          return step();
+        });
+    }
+    return step();
+  }
+
   function load() {
     if (data) return Promise.resolve(data);
     var head = api('/content_questions?select=id&active=eq.true', { method: 'HEAD', headers: { Prefer: 'count=exact', Range: '0-0' } })
       .then(function (r) { return Number(((r.headers.get('content-range') || '0/0').split('/')[1]) || 0); })
       .catch(function () { return 0; });
-    var ver = api('/content_questions?select=id,prompt&active=eq.true&source=not.is.null&limit=20000')
-      .then(function (r) { return r.json(); })
+    var ver = fetchAll('/content_questions?select=id,prompt&active=eq.true&source=not.is.null')
       .catch(function () { return []; });
     return Promise.all([head, ver]).then(function (res) {
       var rows = (res[1] || []).filter(function (q) { return q.source == null ? false : String(q.source).trim() !== ''; });
-      data = {
-        total: res[0],
-        verifiedPrompts: rows.map(function (q) { return (q.prompt || '').trim(); }),
-        verified: rows.length
-      };
+      data = { total: res[0], verifiedPrompts: rows.map(function (q) { return (q.prompt || '').trim(); }), verified: rows.length };
       data.verifiedSet = {};
       data.verifiedPrompts.forEach(function (p) { data.verifiedSet[p] = true; });
       return data;
@@ -338,10 +365,25 @@
   var KEY = 'sb_publishable_ikZFoUeoSM31C1qb4NS7ZA_la9DmZu6';
   var byLesson = null, busy = false;
 
+  function fetchAll(path) {
+    var out = [], off = 0;
+    function step() {
+      return fetch(SUPA + '/rest/v1' + path + '&limit=1000&offset=' + off, { headers: { apikey: KEY } })
+        .then(function (r) { return r.json(); })
+        .then(function (rows) {
+          if (!Array.isArray(rows) || !rows.length) return out;
+          out = out.concat(rows);
+          off += rows.length;
+          if (rows.length < 1000) return out;
+          return step();
+        });
+    }
+    return step();
+  }
+
   function load() {
     if (byLesson) return Promise.resolve(byLesson);
-    return fetch(SUPA + '/rest/v1/content_outcomes?select=subject,lesson,src,items&active=eq.true&limit=2000', { headers: { apikey: KEY } })
-      .then(function (r) { return r.json(); })
+    return fetchAll('/content_outcomes?select=subject,lesson,src,items&active=eq.true')
       .then(function (rows) {
         byLesson = {};
         (rows || []).forEach(function (o) {

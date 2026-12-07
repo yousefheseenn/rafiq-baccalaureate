@@ -220,7 +220,7 @@
     var s = document.createElement('style');
     s.id = 'exq-css';
     s.textContent = '.exq-ov{position:fixed;inset:0;background:rgba(10,18,40,.45);z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl}'
-      + '.exq-box{max-width:640px;width:100%;max-height:88vh;overflow:auto;background:var(--ds-white,#fff);gap:12px}'
+      + '.exq-box{max-width:640px;width:100%;max-height:88vh;overflow:auto;background:#fff!important;gap:12px}'+'.exq-box>.bac-btn.is-ghost{width:auto;align-self:flex-start}'
       + '.exq-bar{font-size:13px;color:var(--ds-ink-2,#556)}'
       + '.exq-q{margin:0;font-size:16px;line-height:1.8;font-weight:600}'
       + '.exq-body{display:flex;flex-direction:column;gap:10px}';
@@ -308,7 +308,7 @@
     var rows = document.querySelectorAll('.bac-chips');
     for (var i = 0; i < rows.length; i++) {
       var t = rows[i].textContent || '';
-      if (t.indexOf('مسودة') !== -1 && t.indexOf('موثق') !== -1 && rows[i].dataset.exbHidden !== '1') {
+      if (t.indexOf('مسودة') !== -1 && t.indexOf('الكل (') !== -1 && rows[i].dataset.exbHidden !== '1') {
         rows[i].dataset.exbHidden = '1';
         rows[i].style.display = 'none';
       }

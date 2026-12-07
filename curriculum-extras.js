@@ -274,7 +274,7 @@
     var head = api('/content_questions?select=id&active=eq.true', { method: 'HEAD', headers: { Prefer: 'count=exact', Range: '0-0' } })
       .then(function (r) { return Number(((r.headers.get('content-range') || '0/0').split('/')[1]) || 0); })
       .catch(function () { return 0; });
-    var ver = fetchAll('/content_questions?select=id,prompt&active=eq.true&source=not.is.null')
+    var ver = fetchAll('/content_questions?select=id,prompt,source&active=eq.true&source=not.is.null')
       .catch(function () { return []; });
     return Promise.all([head, ver]).then(function (res) {
       var rows = (res[1] || []).filter(function (q) { return q.source == null ? false : String(q.source).trim() !== ''; });

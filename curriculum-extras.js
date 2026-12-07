@@ -358,12 +358,14 @@
 
 /* lesson-panel.js — كل درس في المنهج يبقى له زرار «الشرح والنواتج»:
    لو عندنا نواتج تعلم ومصدر من كتاب الوزارة بيظهرهم، ولو مفيش بيقول للطالب بصراحة إن الشرح لسه مش متاح.
+   وكمان بيكمّل أسماء الدروس لو التطبيق طلعها فاضية (بيكتبها من قايمة المنهج نفسه).
    إضافي: مش بيلمس الـbundle. */
 (function () {
   'use strict';
   var SUPA = 'https://rwnpsdfqanojmwwcanpp.supabase.co';
   var KEY = 'sb_publishable_ikZFoUeoSM31C1qb4NS7ZA_la9DmZu6';
-  var byLesson = null, busy = false;
+  var LABELS = { arabic: 'عربي', english: 'إنجليزي', history: 'تاريخ', psychology: 'علم نفس', math: 'رياضيات', physics: 'فيزياء', chemistry: 'كيمياء', programming: 'برمجة', philosophy: 'فلسفة', statistics: 'إحصاء', accounting: 'محاسبة', business: 'إدارة أعمال' };
+  var byLesson = null, curriculum = null, busy = false;
 
   function fetchAll(path) {
     var out = [], off = 0;
@@ -381,28 +383,65 @@
     return step();
   }
 
-  function load() {
+  function loadOutcomes() {
     if (byLesson) return Promise.resolve(byLesson);
     return fetchAll('/content_outcomes?select=subject,lesson,src,items&active=eq.true')
       .then(function (rows) {
-        byLesson = {};
+        var map = {};
         (rows || []).forEach(function (o) {
           var key = (o.lesson || '').trim();
           if (!key) return;
-          if (!byLesson[key]) byLesson[key] = o;
+          if (!map[key]) map[key] = o;
         });
+        byLesson = map;
         return byLesson;
       })
-      .catch(function () { byLesson = {}; return byLesson; });
+      .catch(function () { return {}; });
+  }
+
+  function loadCurriculum() {
+    if (curriculum) return Promise.resolve(curriculum);
+    return fetch('app.c72ab08e.js').then(function (r) { return r.text(); }).then(function (src) {
+      var start = src.indexOf('var tt={arabic:[');
+      if (start < 0) return null;
+      var i = src.indexOf('{', start), depth = 0, end = -1, inStr = null, esc = false;
+      for (var j = i; j < src.length; j++) {
+        var c = src[j];
+        if (inStr) { if (esc) { esc = false; continue; } if (c === '\\') { esc = true; continue; } if (c === inStr) inStr = null; continue; }
+        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
+        if (c === '{') depth++;
+        else if (c === '}') { depth--; if (depth === 0) { end = j; break; } }
+      }
+      var obj = new Function('return ' + src.slice(i, end + 1))();
+      var out = {};
+      Object.keys(obj).forEach(function (sub) {
+        var list = [];
+        (obj[sub] || []).forEach(function (unit) {
+          (unit.lessons || []).forEach(function (name) { list.push(String(name)); });
+        });
+        out[sub] = list;
+      });
+      curriculum = out;
+      return curriculum;
+    }).catch(function () { return null; });
   }
 
   function onCurriculum() {
-    var t = document.body.innerText || '';
-    return t.indexOf('كل درس في المنهج') !== -1;
+    return (document.body.innerText || '').indexOf('كل درس في المنهج') !== -1;
   }
 
-  function build(lesson) {
-    var o = byLesson[(lesson || '').trim()];
+  function currentSubject() {
+    var chips = document.querySelectorAll('.bac-chip.is-active');
+    var ids = Object.keys(LABELS);
+    for (var c = 0; c < chips.length; c++) {
+      var label = (chips[c].textContent || '').trim();
+      for (var k = 0; k < ids.length; k++) if (LABELS[ids[k]] === label) return ids[k];
+    }
+    return null;
+  }
+
+  function build(title) {
+    var o = byLesson ? byLesson[(title || '').trim()] : null;
     var wrap = document.createElement('div');
     wrap.className = 'exl-panel';
     wrap.style.cssText = 'margin:8px 0 4px;padding:12px 14px;border-radius:12px;background:var(--ds-raised,#f6f7fb);display:none';
@@ -412,11 +451,7 @@
       if (Array.isArray(items) && items.length) {
         var ul = document.createElement('ul');
         ul.style.cssText = 'margin:0 0 10px;padding-inline-start:18px;font-size:14px;line-height:1.9';
-        items.forEach(function (it) {
-          var li = document.createElement('li');
-          li.textContent = String(it);
-          ul.appendChild(li);
-        });
+        items.forEach(function (it) { var li = document.createElement('li'); li.textContent = String(it); ul.appendChild(li); });
         wrap.appendChild(ul);
       }
       if (o.src) {
@@ -444,29 +479,32 @@
   function apply() {
     if (!onCurriculum() || busy) return;
     busy = true;
-    load().then(function () {
+    Promise.all([loadOutcomes(), loadCurriculum()]).then(function () {
       busy = false;
+      var sub = currentSubject();
+      var names = (sub && curriculum && curriculum[sub]) ? curriculum[sub] : [];
       var rows = document.querySelectorAll('.bac-lesson');
       for (var i = 0; i < rows.length; i++) {
         var row = rows[i];
-        if (row.dataset.exl === '1') continue;
         var titleEl = row.querySelector('.bac-lesson-title');
         if (!titleEl) continue;
-        row.dataset.exl = '1';
+        if (!titleEl.textContent.trim() && names[i]) titleEl.textContent = names[i];
+        if (row.dataset.exl === '1') continue;
         var text = row.querySelector('.bac-lesson-text');
         if (!text) continue;
+        row.dataset.exl = '1';
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'bac-sum-btn';
         btn.textContent = 'الشرح والنواتج';
         var panel = build(titleEl.textContent);
-        btn.addEventListener('click', function (p, b) {
+        btn.addEventListener('click', (function (p, b) {
           return function () {
             var open = p.style.display !== 'none';
             p.style.display = open ? 'none' : 'block';
             b.textContent = open ? 'الشرح والنواتج' : 'إخفاء';
           };
-        }(panel, btn));
+        })(panel, btn));
         text.appendChild(btn);
         text.appendChild(panel);
       }

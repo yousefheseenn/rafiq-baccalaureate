@@ -72,7 +72,10 @@
         panel.dataset.exq = '1';
         var metas = panel.querySelectorAll('.bac-meta');
         for (var m = 0; m < metas.length; m++) {
-          if ((metas[m].textContent || '').indexOf('لسه مش متاح') !== -1) metas[m].style.display = 'none';
+          var el = metas[m];
+          if (el.closest && el.closest('.exq-body')) continue;
+          var tx = el.textContent || '';
+          if (tx.indexOf('لسه مش متاح') !== -1 || tx.indexOf('المصدر:') === 0) el.style.display = 'none';
         }
         var old = panel.querySelector('.exq-body');
         if (old && old.parentNode) old.parentNode.removeChild(old);

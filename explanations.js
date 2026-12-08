@@ -8,7 +8,7 @@
   function load() {
     if (DATA) return Promise.resolve(DATA);
     if (busy) return busy;
-    busy = fetch('explanations.json?v=1')
+    busy = fetch('explanations.json?d=' + new Date().toISOString().slice(0,10))
       .then(function (r) { return r.json(); })
       .then(function (d) { DATA = (d && typeof d === 'object') ? d : {}; return DATA; })
       .catch(function () { DATA = {}; return DATA; });
